@@ -14,9 +14,9 @@ def conectar_planilha():
       ]
       
       
-        credenciais_dict = dict(st.secrets["gcp_service_account"])
-        cliente = gspread.service_account_from_dict(credenciais_dict, scopes=escopos)
-        return cliente.open("OS_Materiais_Telecom").sheet1
+       credenciais_dict = dict(st.secrets["gcp_service_account"])
+       cliente = gspread.service_account_from_dict(credenciais_dict, scopes=escopos)
+       return cliente.open("OS_Materiais_Telecom").sheet1
 
 
 with st.form("form_os", clear_on_submit=True):
