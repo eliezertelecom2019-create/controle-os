@@ -6,12 +6,15 @@ st.set_page_config(page_title="OS Materiais Telecom", page_icon="📡")
 st.title("📡 Controle de Materiais - OS")
 
 
-# Conecta com a Planilha do Google usando as credenciais seguras da nuvem
 def conectar_planilha():
+   prefixo = "https://www." + "googleapis" + ".com/auth/"
+
   escopos = [
-      "https://googleapis.com",
-      "https://googleapis.com",
+      prefixo + "spreadsheets",
+      prefixo + "drive",
   ]
+
+
   credenciais_dict = dict(st.secrets["gcp_service_account"])
   cliente = gspread.service_account_from_dict(credenciais_dict, scopes=escopos)
   return cliente.open("OS_Materiais_Telecom").sheet1
