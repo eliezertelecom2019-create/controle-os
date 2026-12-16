@@ -7,12 +7,11 @@ st.title("📡 Controle de Materiais - OS")
 
 
 def conectar_planilha():
-   prefixo = "https://www." + "googleapis" + ".com/auth/"
-
-  escopos = [
+prefixo = "https://www." + "googleapis" + ".com/auth/"
+escopos = [
       prefixo + "spreadsheets",
       prefixo + "drive",
-  ]
+]
 
 
   credenciais_dict = dict(st.secrets["gcp_service_account"])
