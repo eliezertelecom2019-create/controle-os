@@ -5,24 +5,20 @@ import streamlit as st
 st.set_page_config(page_title="OS Materiais Telecom", page_icon="📡")
 st.title("📡 Controle de Materiais - OS")
 
-
 def conectar_planilha():
-      prefixo = "https://www." + "googleapis" + ".com/auth/"
-      escopos = [
-            prefixo + "spreadsheets",
-            prefixo + "drive",
-      ]
-      
-      
-      credenciais_dict = dict(st.secrets["gcp_service_account"])
-      cliente = gspread.service_account_from_dict(credenciais_dict, scopes=escopos)
-      return cliente.open("OS_Materiais_Telecom").sheet1
-
+  prefixo = "https://www." + "googleapis" + ".com/auth/"
+  escopos = [
+      prefixo + "spreadsheets",
+      prefixo + "drive",
+  ]
+  credenciais_dict = dict(st.secrets["gcp_service_account"])
+  cliente = gspread.service_account_from_dict(credenciais_dict, scopes=escopos)
+  return cliente.open("OS_Materiais_Telecom").sheet1
 
 with st.form("form_os", clear_on_submit=True):
   tecnico = st.selectbox(
       "Técnico Responsável:*",
-      ["Selecione...", "Eliezer", "Pedro", "Dogmar", "Outro"],
+      ["Selecione...", "Eliezer", "PEDRO", "DOGMAR", "OUTRO"],
   )
 
   col1, col2 = st.columns(2)
@@ -40,6 +36,16 @@ with st.form("form_os", clear_on_submit=True):
   cabo_eth = st.number_input("Cabo Ethernet (metros)", min_value=0, step=1)
   roldana = st.number_input("Roldana", min_value=0, step=1)
   abracadeira = st.number_input("Abraçadeira Nylon", min_value=0, step=1)
+  bap_2 = st.number_input("BAP 2", min_value=0, step=1)
+  bap_3 = st.number_input("BAP 3", min_value=0, step=1)
+  bap_4 = st.number_input("BAP 4", min_value=0, step=1)
+  cabo_drop = st.number_input("Cabo Drop (metros)", min_value=0, step=1)
+  anel_agf = st.number_input("Anel AGF", min_value=0, step=1)
+  jota = st.number_input("Jota", min_value=0, step=1)
+  fecho_metalico = st.number_input("Fecho Metálico", min_value=0, step=1)
+  caixa_pocket = st.number_input("Caixa Pocket", min_value=0, step=1)
+  cto_think = st.number_input("CTO Think", min_value=0, step=1)
+  ceo = st.number_input("CEO", min_value=0, step=1)
 
   enviado = st.form_submit_button(
       "💾 Enviar Ordem de Serviço", use_container_width=True
@@ -64,6 +70,16 @@ with st.form("form_os", clear_on_submit=True):
             cabo_eth,
             roldana,
             abracadeira,
+            bap_2,
+            bap_3,
+            bap_4,
+            cabo_drop,
+            anel_agf,
+            jota,
+            fecho_metalico,
+            caixa_pocket,
+            cto_think,
+            ceo,
         ]
         aba.append_row(nova_linha)
         st.success(f"✅ OS {num_os} enviada com sucesso!")
