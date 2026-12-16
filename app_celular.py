@@ -22,7 +22,7 @@ def conectar_planilha():
 with st.form("form_os", clear_on_submit=True):
   tecnico = st.selectbox(
       "Técnico Responsável:*",
-      ["Selecione...", "Eliezer", "Técnico 2", "Técnico 3", "Outro"],
+      ["Selecione...", "Eliezer", "Pedro", "Dogmar", "Outro"],
   )
 
   col1, col2 = st.columns(2)
