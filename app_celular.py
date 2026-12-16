@@ -18,7 +18,7 @@ def conectar_planilha():
 with st.form("form_os", clear_on_submit=True):
   tecnico = st.selectbox(
       "Técnico Responsável:*",
-      ["Selecione...", "Eliezer", "PEDRO", "DOGMAR", "OUTRO"],
+      ["Selecione...", "Eliezer", "PEDRO 2", "DOGMAR 3", "Outro"],
   )
 
   col1, col2 = st.columns(2)
@@ -46,6 +46,14 @@ with st.form("form_os", clear_on_submit=True):
   caixa_pocket = st.number_input("Caixa Pocket", min_value=0, step=1)
   cto_think = st.number_input("CTO Think", min_value=0, step=1)
   ceo = st.number_input("CEO", min_value=0, step=1)
+
+  st.subheader("Equipamentos (ONU / Roteadores)")
+
+  onu_01b = st.number_input("ONU 01B", min_value=0, step=1)
+  fiber_04fa = st.number_input("FIBER 04FA", min_value=0, step=1)
+  onu_02b = st.number_input("ONU 02B", min_value=0, step=1)
+  huawei = st.number_input("HUAWEI", min_value=0, step=1)
+  tp_link = st.number_input("TP_LINK", min_value=0, step=1)
 
   enviado = st.form_submit_button(
       "💾 Enviar Ordem de Serviço", use_container_width=True
@@ -80,6 +88,11 @@ with st.form("form_os", clear_on_submit=True):
             caixa_pocket,
             cto_think,
             ceo,
+            onu_01b,
+            fiber_04fa,
+            onu_02b,
+            huawei,
+            tp_link,
         ]
         aba.append_row(nova_linha)
         st.success(f"✅ OS {num_os} enviada com sucesso!")
