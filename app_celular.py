@@ -2,8 +2,8 @@ from datetime import datetime
 import gspread
 import streamlit as st
 
-st.set_page_config(page_title="OS Materiais Telecom", page_icon="📡")
-st.title("📡 Controle de Materiais - OS")
+st.set_page_config(page_title="Zapper Telecom - Controle de OS", page_icon="📡")
+st.title("📡 Zapper Telecom - Controle de OS" )
 
 def conectar_planilha():
   prefixo = "https://www." + "googleapis" + ".com/auth/"
@@ -93,6 +93,7 @@ with st.form("form_os", clear_on_submit=True):
             onu_02b,
             huawei,
             tp_link,
+        
         ]
         aba.append_row(nova_linha)
         st.success(f"✅ OS {num_os} enviada com sucesso!")
