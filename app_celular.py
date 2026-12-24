@@ -3,7 +3,7 @@ import gspread
 import streamlit as st
 
 st.set_page_config(page_title="Zapper Telecom - Controle de OS", page_icon="📡")
-st.title("📡 Zapper Telecom - Controle de OS" )
+st.title("📡 Zapper Telecom - Controle de OS")
 
 def conectar_planilha():
   prefixo = "https://www." + "googleapis" + ".com/auth/"
@@ -46,6 +46,8 @@ with st.form("form_os", clear_on_submit=True):
   caixa_pocket = st.number_input("Caixa Pocket", min_value=0, step=1)
   cto_think = st.number_input("CTO Think", min_value=0, step=1)
   ceo = st.number_input("CEO", min_value=0, step=1)
+  alca_g_12fo = st.number_input("Alça G 12FO", min_value=0, step=1)
+  alca_p_12fo = st.number_input("Alça P 12FO", min_value=0, step=1)
 
   st.subheader("Equipamentos (ONU / Roteadores)")
 
@@ -88,12 +90,13 @@ with st.form("form_os", clear_on_submit=True):
             caixa_pocket,
             cto_think,
             ceo,
+            alca_g_12fo,
+            alca_p_12fo,
             onu_01b,
             fiber_04fa,
             onu_02b,
             huawei,
             tp_link,
-        
         ]
         aba.append_row(nova_linha)
         st.success(f"✅ OS {num_os} enviada com sucesso!")
