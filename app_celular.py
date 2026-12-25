@@ -58,19 +58,15 @@ pagina = st.radio(
 st.divider()
 
 # ==========================================
-# TELA 1: LANÇAMENTO DE OS (ABERTO AOS TÉCNICOS)
+# TELA 1: LANÇAMENTO DE OS (SEM CIDADE)
 # ==========================================
 if pagina == "📋 Lançar OS (Técnico)":
   st.title("📡 Zapper Telecom - Controle de OS")
 
   with st.form("form_os", clear_on_submit=True):
-    col_tec, col_cid = st.columns(2)
-    with col_tec:
-      tecnico = st.selectbox(
-          "Técnico Responsável:*", ["Selecione..."] + LISTA_TECNICOS
-      )
-    with col_cid:
-      cidade = st.selectbox("Cidade:*", ["Selecione..."] + LISTA_CIDADES)
+    tecnico = st.selectbox(
+        "Técnico Responsável:*", ["Selecione..."] + LISTA_TECNICOS
+    )
 
     col1, col2 = st.columns(2)
     with col1:
@@ -115,13 +111,9 @@ if pagina == "📋 Lançar OS (Técnico)":
     )
 
     if enviado:
-      if (
-          tecnico == "Selecione..."
-          or cidade == "Selecione..."
-          or not num_os.strip()
-      ):
+      if tecnico == "Selecione..." or not num_os.strip():
         st.warning(
-            "⚠️ Selecione o Técnico, a Cidade e preencha o número da OS!"
+            "⚠️ Selecione o Técnico e preencha o número da Ordem de Serviço!"
         )
       else:
         try:
@@ -130,7 +122,6 @@ if pagina == "📋 Lançar OS (Técnico)":
               tecnico,
               num_os.strip(),
               data_os.strftime("%d/%m/%Y"),
-              cidade,
               fixacabo,
               conector_apc,
               conector_upc,
@@ -157,12 +148,12 @@ if pagina == "📋 Lançar OS (Técnico)":
               tp_link,
           ]
           aba.append_row(nova_linha)
-          st.success(f"✅ OS {num_os} ({cidade}) enviada com sucesso!")
+          st.success(f"✅ OS {num_os} enviada com sucesso!")
         except Exception as erro:
           st.error(f"Erro ao enviar: {erro}")
 
 # ==========================================
-# TELA 2: ENTREGA DE MATERIAL (PROTEGIDO POR SENHA)
+# TELA 2: ENTREGA DE MATERIAL (COM CIDADE E SENHA)
 # ==========================================
 else:
   st.title("📦 Saída de Estoque para Técnico")
