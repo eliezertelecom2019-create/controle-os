@@ -34,7 +34,6 @@ LISTA_MATERIAIS = [
 
 LISTA_TECNICOS = ["Eliezer", "Pedro", "Dogmar", "Outro"]
 
-
 def conectar_planilha(nome_aba=None):
   prefixo = "https://www." + "googleapis" + ".com/auth/"
   escopos = [
@@ -48,7 +47,6 @@ def conectar_planilha(nome_aba=None):
     return planilha.worksheet(nome_aba)
   return planilha.sheet1
 
-
 # Menu de navegação no topo
 pagina = st.radio(
     "Selecione a operação:",
@@ -59,7 +57,7 @@ pagina = st.radio(
 st.divider()
 
 # ==========================================
-# TELA 1: LANÇAMENTO DE OS (IGUAL AO ATUAL)
+# TELA 1: LANÇAMENTO DE OS (ABERTO AOS TÉCNICOS)
 # ==========================================
 if pagina == "📋 Lançar OS (Técnico)":
   st.title("📡 Zapper Telecom - Controle de OS")
@@ -154,46 +152,55 @@ if pagina == "📋 Lançar OS (Técnico)":
           st.error(f"Erro ao enviar: {erro}")
 
 # ==========================================
-# TELA 2: ENTREGA DE MATERIAL (ESTOQUE)
+# TELA 2: ENTREGA DE MATERIAL (PROTEGIDO POR SENHA)
 # ==========================================
 else:
   st.title("📦 Saída de Estoque para Técnico")
 
-  with st.form("form_estoque", clear_on_submit=True):
-    col1, col2 = st.columns(2)
-    with col1:
-      tec_estoque = st.selectbox("Técnico:*", ["Selecione..."] + LISTA_TECNICOS)
-    with col2:
-      data_estoque = st.date_input(
-          "Data da Entrega:*", value=datetime.now(), format="DD/MM/YYYY"
+  senha_digitada = st.text_input(
+      "🔒 Digite a senha de administrador para liberar:", type="password"
+  )
+
+  if senha_digitada == st.secrets["senha_estoque"]:
+    with st.form("form_estoque", clear_on_submit=True):
+      col1, col2 = st.columns(2)
+      with col1:
+        tec_estoque = st.selectbox(
+            "Técnico:*", ["Selecione..."] + LISTA_TECNICOS
+        )
+      with col2:
+        data_estoque = st.date_input(
+            "Data da Entrega:*", value=datetime.now(), format="DD/MM/YYYY"
+        )
+
+      material_escolhido = st.selectbox(
+          "Material:*", ["Selecione..."] + LISTA_MATERIAIS
+      )
+      qtd_entregue = st.number_input(
+          "Quantidade Entregue:*", min_value=1, step=1, value=1
       )
 
-    material_escolhido = st.selectbox(
-        "Material:*", ["Selecione..."] + LISTA_MATERIAIS
-    )
-    qtd_entregue = st.number_input(
-        "Quantidade Entregue:*", min_value=1, step=1, value=1
-    )
+      salvar_estoque = st.form_submit_button(
+          "📥 Registrar Entrega ao Técnico", use_container_width=True
+      )
 
-    salvar_estoque = st.form_submit_button(
-        "📥 Registrar Entrega ao Técnico", use_container_width=True
-    )
-
-    if salvar_estoque:
-      if tec_estoque == "Selecione..." or material_escolhido == "Selecione...":
-        st.warning("⚠️ Selecione o Técnico e o Material!")
-      else:
-        try:
-          aba_carga = conectar_planilha("Carga_Tecnicos")
-          linha_carga = [
-              data_estoque.strftime("%d/%m/%Y"),
-              tec_estoque,
-              material_escolhido,
-              qtd_entregue,
-          ]
-          aba_carga.append_row(linha_carga)
-          st.success(
-              f"✅ {qtd_entregue}x {material_escolhido} registrado(s) para {tec_estoque}!"
-          )
-        except Exception as erro:
-          st.error(f"Erro ao registrar no estoque: {erro}")
+      if salvar_estoque:
+        if tec_estoque == "Selecione..." or material_escolhido == "Selecione...":
+          st.warning("⚠️ Selecione o Técnico e o Material!")
+        else:
+          try:
+            aba_carga = conectar_planilha("Carga_Tecnicos")
+            linha_carga = [
+                data_estoque.strftime("%d/%m/%Y"),
+                tec_estoque,
+                material_escolhido,
+                qtd_entregue,
+            ]
+            aba_carga.append_row(linha_carga)
+            st.success(
+                f"✅ {qtd_entregue}x {material_escolhido} registrado(s) para {tec_estoque}!"
+            )
+          except Exception as erro:
+            st.error(f"Erro ao registrar no estoque: {erro}")
+  elif senha_digitada != "":
+    st.error("❌ Senha incorreta! Acesso restrito ao administrador.")
