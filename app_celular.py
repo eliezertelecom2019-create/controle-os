@@ -26,6 +26,9 @@ LISTA_MATERIAIS = [
     "CEO",
     "Alça G 12fo",
     "Alça P 12fo",
+]
+
+LISTA_EQUIPAMENTOS = [
     "ONU 01B",
     "FIBER 04FA",
     "ONU 02B",
@@ -34,6 +37,7 @@ LISTA_MATERIAIS = [
 ]
 
 LISTA_TECNICOS = ["Eliezer", "Pedro", "Dogmar", "Outro"]
+
 
 def conectar_planilha(nome_aba=None):
   prefixo = "https://www." + "googleapis" + ".com/auth/"
@@ -47,6 +51,7 @@ def conectar_planilha(nome_aba=None):
   if nome_aba:
     return planilha.worksheet(nome_aba)
   return planilha.sheet1
+
 
 # Menu de navegação no topo
 pagina = st.radio(
@@ -153,7 +158,7 @@ if pagina == "📋 Lançar OS (Técnico)":
           st.error(f"Erro ao enviar: {erro}")
 
 # ==========================================
-# TELA 2: ENTREGA DE MATERIAL (COM CIDADE E SENHA)
+# TELA 2: ENTREGA DE MATERIAL EM LOTE (COM SENHA E CIDADE)
 # ==========================================
 else:
   st.title("📦 Saída de Estoque para Técnico")
@@ -172,46 +177,52 @@ else:
       with col2:
         cid_estoque = st.selectbox("Cidade:*", ["Selecione..."] + LISTA_CIDADES)
 
-      col3, col4 = st.columns(2)
-      with col3:
-        material_escolhido = st.selectbox(
-            "Material:*", ["Selecione..."] + LISTA_MATERIAIS
-        )
-      with col4:
-        qtd_entregue = st.number_input(
-            "Quantidade Entregue:*", min_value=1, step=1, value=1
-        )
-
       data_estoque = st.date_input(
           "Data da Entrega:*", value=datetime.now(), format="DD/MM/YYYY"
       )
+
+      st.subheader("Quantidade de Materiais Entregues")
+      quantidades_estoque = {}
+      for mat in LISTA_MATERIAIS:
+        quantidades_estoque[mat] = st.number_input(
+            mat, min_value=0, step=1, key=f"est_{mat}"
+        )
+
+      st.subheader("Equipamentos Entregues (ONU / Roteadores)")
+      for eqp in LISTA_EQUIPAMENTOS:
+        quantidades_estoque[eqp] = st.number_input(
+            eqp, min_value=0, step=1, key=f"est_{eqp}"
+        )
 
       salvar_estoque = st.form_submit_button(
           "📥 Registrar Entrega ao Técnico", use_container_width=True
       )
 
       if salvar_estoque:
-        if (
-            tec_estoque == "Selecione..."
-            or cid_estoque == "Selecione..."
-            or material_escolhido == "Selecione..."
-        ):
-          st.warning("⚠️ Selecione o Técnico, a Cidade e o Material!")
+        if tec_estoque == "Selecione..." or cid_estoque == "Selecione...":
+          st.warning("⚠️ Selecione o Técnico e a Cidade!")
         else:
-          try:
-            aba_carga = conectar_planilha("Carga_Tecnicos")
-            linha_carga = [
-                data_estoque.strftime("%d/%m/%Y"),
-                tec_estoque,
-                cid_estoque,
-                material_escolhido,
-                qtd_entregue,
-            ]
-            aba_carga.append_row(linha_carga)
-            st.success(
-                f"✅ {qtd_entregue}x {material_escolhido} ({cid_estoque}) registrado(s) para {tec_estoque}!"
+          linhas_para_salvar = []
+          data_formatada = data_estoque.strftime("%d/%m/%Y")
+
+          for item, qtd in quantidades_estoque.items():
+            if qtd > 0:
+              linhas_para_salvar.append(
+                  [data_formatada, tec_estoque, cid_estoque, item, qtd]
+              )
+
+          if not linhas_para_salvar:
+            st.warning(
+                "⚠️ Informe a quantidade de pelo menos 1 item antes de salvar!"
             )
-          except Exception as erro:
-            st.error(f"Erro ao registrar no estoque: {erro}")
+          else:
+            try:
+              aba_carga = conectar_planilha("Carga_Tecnicos")
+              aba_carga.append_rows(linhas_para_salvar)
+              st.success(
+                  f"✅ {len(linhas_para_salvar)} item(ns) registrado(s) de uma vez para {tec_estoque} ({cid_estoque})!"
+              )
+            except Exception as erro:
+              st.error(f"Erro ao registrar no estoque: {erro}")
   elif senha_digitada != "":
     st.error("❌ Senha incorreta! Acesso restrito ao administrador.")
