@@ -4,7 +4,8 @@ import streamlit as st
 
 st.set_page_config(page_title="Zapper Telecom - Controle de OS", page_icon="📡")
 
-# Lista exata dos materiais (mesmos nomes das colunas da Página1)
+LISTA_CIDADES = ["Franca", "Cristais", "Outra"]
+
 LISTA_MATERIAIS = [
     "Fixacabo",
     "Conector APC",
@@ -63,9 +64,13 @@ if pagina == "📋 Lançar OS (Técnico)":
   st.title("📡 Zapper Telecom - Controle de OS")
 
   with st.form("form_os", clear_on_submit=True):
-    tecnico = st.selectbox(
-        "Técnico Responsável:*", ["Selecione..."] + LISTA_TECNICOS
-    )
+    col_tec, col_cid = st.columns(2)
+    with col_tec:
+      tecnico = st.selectbox(
+          "Técnico Responsável:*", ["Selecione..."] + LISTA_TECNICOS
+      )
+    with col_cid:
+      cidade = st.selectbox("Cidade:*", ["Selecione..."] + LISTA_CIDADES)
 
     col1, col2 = st.columns(2)
     with col1:
@@ -110,9 +115,13 @@ if pagina == "📋 Lançar OS (Técnico)":
     )
 
     if enviado:
-      if tecnico == "Selecione..." or not num_os.strip():
+      if (
+          tecnico == "Selecione..."
+          or cidade == "Selecione..."
+          or not num_os.strip()
+      ):
         st.warning(
-            "⚠️ Selecione o Técnico e preencha o número da Ordem de Serviço!"
+            "⚠️ Selecione o Técnico, a Cidade e preencha o número da OS!"
         )
       else:
         try:
@@ -121,6 +130,7 @@ if pagina == "📋 Lançar OS (Técnico)":
               tecnico,
               num_os.strip(),
               data_os.strftime("%d/%m/%Y"),
+              cidade,
               fixacabo,
               conector_apc,
               conector_upc,
@@ -147,7 +157,7 @@ if pagina == "📋 Lançar OS (Técnico)":
               tp_link,
           ]
           aba.append_row(nova_linha)
-          st.success(f"✅ OS {num_os} enviada com sucesso!")
+          st.success(f"✅ OS {num_os} ({cidade}) enviada com sucesso!")
         except Exception as erro:
           st.error(f"Erro ao enviar: {erro}")
 
@@ -169,15 +179,20 @@ else:
             "Técnico:*", ["Selecione..."] + LISTA_TECNICOS
         )
       with col2:
-        data_estoque = st.date_input(
-            "Data da Entrega:*", value=datetime.now(), format="DD/MM/YYYY"
+        cid_estoque = st.selectbox("Cidade:*", ["Selecione..."] + LISTA_CIDADES)
+
+      col3, col4 = st.columns(2)
+      with col3:
+        material_escolhido = st.selectbox(
+            "Material:*", ["Selecione..."] + LISTA_MATERIAIS
+        )
+      with col4:
+        qtd_entregue = st.number_input(
+            "Quantidade Entregue:*", min_value=1, step=1, value=1
         )
 
-      material_escolhido = st.selectbox(
-          "Material:*", ["Selecione..."] + LISTA_MATERIAIS
-      )
-      qtd_entregue = st.number_input(
-          "Quantidade Entregue:*", min_value=1, step=1, value=1
+      data_estoque = st.date_input(
+          "Data da Entrega:*", value=datetime.now(), format="DD/MM/YYYY"
       )
 
       salvar_estoque = st.form_submit_button(
@@ -185,20 +200,25 @@ else:
       )
 
       if salvar_estoque:
-        if tec_estoque == "Selecione..." or material_escolhido == "Selecione...":
-          st.warning("⚠️ Selecione o Técnico e o Material!")
+        if (
+            tec_estoque == "Selecione..."
+            or cid_estoque == "Selecione..."
+            or material_escolhido == "Selecione..."
+        ):
+          st.warning("⚠️ Selecione o Técnico, a Cidade e o Material!")
         else:
           try:
             aba_carga = conectar_planilha("Carga_Tecnicos")
             linha_carga = [
                 data_estoque.strftime("%d/%m/%Y"),
                 tec_estoque,
+                cid_estoque,
                 material_escolhido,
                 qtd_entregue,
             ]
             aba_carga.append_row(linha_carga)
             st.success(
-                f"✅ {qtd_entregue}x {material_escolhido} registrado(s) para {tec_estoque}!"
+                f"✅ {qtd_entregue}x {material_escolhido} ({cid_estoque}) registrado(s) para {tec_estoque}!"
             )
           except Exception as erro:
             st.error(f"Erro ao registrar no estoque: {erro}")
