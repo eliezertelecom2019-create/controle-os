@@ -1,4 +1,5 @@
 from datetime import datetime
+from fpdf import FPDF
 import gspread
 import streamlit as st
 
@@ -51,6 +52,48 @@ def conectar_planilha(nome_aba=None):
   if nome_aba:
     return planilha.worksheet(nome_aba)
   return planilha.sheet1
+
+
+def gerar_pdf_entrega(tecnico, cidade, data_entrega, itens_lista):
+  pdf = FPDF()
+  pdf.add_page()
+
+  # Cabeçalho
+  pdf.set_font("Helvetica", "B", 16)
+  pdf.cell(0, 10, "ZAPPER TELECOM", ln=True, align="C")
+  pdf.set_font("Helvetica", "B", 13)
+  pdf.cell(0, 8, "COMPROVANTE DE SAIDA DE ESTOQUE", ln=True, align="C")
+  pdf.ln(6)
+
+  # Dados da entrega
+  pdf.set_font("Helvetica", "", 11)
+  tec_txt = f"Tecnico: {tecnico}".encode("latin-1", "replace").decode("latin-1")
+  cid_txt = f"Cidade: {cidade}".encode("latin-1", "replace").decode("latin-1")
+  pdf.cell(0, 7, tec_txt, ln=True)
+  pdf.cell(0, 7, cid_txt, ln=True)
+  pdf.cell(0, 7, f"Data da Entrega: {data_entrega}", ln=True)
+  pdf.ln(6)
+
+  # Cabeçalho da Tabela
+  pdf.set_font("Helvetica", "B", 11)
+  pdf.cell(140, 8, "Material / Equipamento", border=1)
+  pdf.cell(40, 8, "Quantidade", border=1, ln=True, align="C")
+
+  # Linhas dos itens
+  pdf.set_font("Helvetica", "", 11)
+  for linha in itens_lista:
+    item_nome = str(linha[3]).encode("latin-1", "replace").decode("latin-1")
+    qtd_valor = str(linha[4])
+    pdf.cell(140, 8, item_nome, border=1)
+    pdf.cell(40, 8, qtd_valor, border=1, ln=True, align="C")
+
+  # Assinatura
+  pdf.ln(22)
+  pdf.cell(0, 8, "______________________________________________", ln=True, align="C")
+  ass_txt = f"Assinatura do Tecnico: {tecnico}".encode("latin-1", "replace").decode("latin-1")
+  pdf.cell(0, 6, ass_txt, ln=True, align="C")
+
+  return bytes(pdf.output())
 
 
 # Menu de navegação no topo
@@ -222,7 +265,25 @@ else:
               st.success(
                   f"✅ {len(linhas_para_salvar)} item(ns) registrado(s) de uma vez para {tec_estoque} ({cid_estoque})!"
               )
+              # Gera e armazena o PDF na sessão
+              st.session_state["pdf_bytes"] = gerar_pdf_entrega(
+                  tec_estoque, cid_estoque, data_formatada, linhas_para_salvar
+              )
+              st.session_state["pdf_nome"] = (
+                  f"Saida_Estoque_{tec_estoque}_{data_estoque.strftime('%d-%m-%Y')}.pdf"
+              )
             except Exception as erro:
               st.error(f"Erro ao registrar no estoque: {erro}")
+
+    # Botão para baixar/imprimir o PDF (fica fora do st.form)
+    if "pdf_bytes" in st.session_state:
+      st.download_button(
+          label="📄 Baixar / Imprimir Comprovante (PDF)",
+          data=st.session_state["pdf_bytes"],
+          file_name=st.session_state["pdf_nome"],
+          mime="application/pdf",
+          use_container_width=True,
+      )
+
   elif senha_digitada != "":
     st.error("❌ Senha incorreta! Acesso restrito ao administrador.")
