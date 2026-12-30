@@ -35,10 +35,12 @@ LISTA_MATERIAIS = [
 
 LISTA_EQUIPAMENTOS = [
     "ONU 01B",
+    "FIBER 04FA",
     "ONU 02B",
     "HUAWEI",
     "TP_LINK",
 ]
+
 
 LISTA_TECNICOS = ["Eliezer", "Pedro", "Dogmar"]
 LISTA_CIDADES = ["Franca", "Cristais"]
