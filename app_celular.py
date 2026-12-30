@@ -42,6 +42,7 @@ LISTA_EQUIPAMENTOS = [
 
 LISTA_TECNICOS = ["Eliezer", "Pedro", "Dogmar"]
 LISTA_CIDADES = ["Franca", "Cristais"]
+SENHA_ESTOQUE = "Zapper@2026"  # <-- Coloque aqui a sua senha de entrega de materiais
 
 # ==========================================
 # CONEXÃO COM GOOGLE SHEETS
@@ -198,62 +199,61 @@ if pagina == "📋 Lançar OS (Técnico)":
                     st.error(f"Erro ao salvar na planilha: {e}")
 
 # ==========================================
-# TELA 2: SAÍDA DE ESTOQUE (CARGA TÉCNICOS)
+# TELA 2: SAÍDA DE ESTOQUE (COM SENHA)
 # ==========================================
 elif pagina == "📦 Entregar Material (Estoque)":
     st.title("📦 Saída de Estoque para Técnico")
 
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        tecnico_ent = st.selectbox("Técnico:", ["Selecione..."] + LISTA_TECNICOS)
-    with col2:
-        cidade_ent = st.selectbox("Cidade:", LISTA_CIDADES)
-    with col3:
-        data_ent = st.date_input("Data da Entrega:", value=datetime.now())
+    senha_digitada = st.text_input("🔒 Digite a senha do estoque para liberar:", type="password")
 
-    st.subheader("Selecione as quantidades entregues:")
-    todos_itens = LISTA_MATERIAIS + LISTA_EQUIPAMENTOS
-    quantidades = {}
+    if senha_digitada == SENHA_ESTOQUE:
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            tecnico_ent = st.selectbox("Técnico:", ["Selecione..."] + LISTA_TECNICOS)
+        with col2:
+            cidade_ent = st.selectbox("Cidade:", LISTA_CIDADES)
+        with col3:
+            data_ent = st.date_input("Data da Entrega:", value=datetime.now())
 
-    for item in todos_itens:
-        quantidades[item] = st.number_input(
-            item, min_value=0, step=1, key=f"ent_{item}"
-        )
+        st.subheader("Selecione as quantidades entregues:")
+        todos_itens = LISTA_MATERIAIS + LISTA_EQUIPAMENTOS
+        quantidades = {}
 
-    if st.button("📤 Registrar Saída de Estoque", use_container_width=True):
-        itens_entregues = [(item, qtd) for item, qtd in quantidades.items() if qtd > 0]
+        for item in todos_itens:
+            quantidades[item] = st.number_input(
+                item, min_value=0, step=1, key=f"ent_{item}"
+            )
 
-        if tecnico_ent == "Selecione...":
-            st.warning("⚠️ Selecione o Técnico antes de registrar.")
-        elif not itens_entregues:
-            st.warning("⚠️ Informe a quantidade de pelo menos um material.")
-        else:
-            try:
-                sh = conectar_planilha()
-                aba_carga = sh.worksheet("Carga_Tecnicos")
-                data_str = data_ent.strftime("%d/%m/%Y")
+        if st.button("📤 Registrar Saída de Estoque", use_container_width=True):
+            itens_entregues = [(item, qtd) for item, qtd in quantidades.items() if qtd > 0]
 
-                linhas_para_adicionar = [
-                    [data_str, tecnico_ent, cidade_ent, item, qtd]
-                    for item, qtd in itens_entregues
-                ]
-                aba_carga.append_rows(
-                    linhas_para_adicionar, value_input_option="USER_ENTERED"
-                )
+            if tecnico_ent == "Selecione...":
+                st.warning("⚠️ Selecione o Técnico antes de registrar.")
+            elif not itens_entregues:
+                st.warning("⚠️ Informe a quantidade de pelo menos um material.")
+            else:
+                try:
+                    sh = conectar_planilha()
+                    aba_carga = sh.worksheet("Carga_Tecnicos")
+                    data_str = data_ent.strftime("%d/%m/%Y")
 
-                st.success(
-                    f"✅ {len(itens_entregues)} item(ns) registrado(s) para {tecnico_ent}!"
-                )
+                    linhas_para_adicionar = [
+                        [data_str, tecnico_ent, cidade_ent, item, qtd]
+                        for item, qtd in itens_entregues
+                    ]
+                    aba_carga.append_rows(
+                        linhas_para_adicionar, value_input_option="USER_ENTERED"
+                    )
 
-                pdf_bytes = gerar_pdf_entrega(
-                    tecnico_ent, cidade_ent, data_str, itens_entregues
-                )
-                st.download_button(
-                    label="📄 Baixar Comprovante em PDF",
-                    data=pdf_bytes,
-                    file_name=f"Entrega_{tecnico_ent}_{data_ent.strftime('%d-%m-%Y')}.pdf",
-                    mime="application/pdf",
-                    use_container_width=True,
-                )
-            except Exception as e:
-                st.error(f"Erro ao registrar saída de estoque: {e}")
+                    st.success(
+                        f"✅ {len(itens_entregues)} item(ns) registrado(s) para {tecnico_ent}!"
+                    )
+
+                    pdf_bytes = gerar_pdf_entrega(
+                        tecnico_ent, cidade_ent, data_str, itens_entregues
+                    )
+                    st.download_button(
+                        label="📄 Baixar Comprovante em PDF",
+                        data=pdf_bytes,
+                        file_name=f"Entrega_{tecnico_ent}_{data_ent.strftime('%d-%m-%Y')}.pdf",
+                        mime="application/pdf",
