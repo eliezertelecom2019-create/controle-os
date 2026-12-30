@@ -42,7 +42,7 @@ LISTA_EQUIPAMENTOS = [
 
 LISTA_TECNICOS = ["Eliezer", "Pedro", "Dogmar"]
 LISTA_CIDADES = ["Franca", "Cristais"]
-SENHA_ESTOQUE = "Zapper@2026"  # <-- Coloque aqui a sua senha de entrega de materiais
+SENHA_ESTOQUE = "1234"  # <-- Troque aqui pela sua senha de entrega de materiais
 
 # ==========================================
 # CONEXÃO COM GOOGLE SHEETS
