@@ -50,9 +50,10 @@ SENHA_ESTOQUE = "Zapper@2026"  # <-- Troque aqui pela sua senha de entrega de ma
 def conectar_planilha():
 
 
+    dominio = ".".join(["www", "googleapis", "com"])
     escopos = [
-        "/https:/" + "www.googleapis.com" + "/auth/spreadsheets",
-        "/https:/" + "www.googleapis.com" + "/auth/drive",
+        f"https://{dominio}/auth/spreadsheets",
+        f"https://{dominio}/auth/drive",
     ]
 
 
