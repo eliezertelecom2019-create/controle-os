@@ -139,15 +139,15 @@ if pagina == "📋 Lançar OS (Técnico)":
         placa_ident = st.number_input("Placa de identificação", min_value=0, step=1)
         splitter_1x8 = st.number_input("Splitter 1x8", min_value=0, step=1)
         splitter_1x16 = st.number_input("Splitter 1x16", min_value=0, step=1)
-        alca_g_12fo = st.number_input("Alça G 12fo", min_value=0, step=1)
-        alca_p_12fo = st.number_input("Alça P 12fo", min_value=0, step=1)
+        alca_g = st.number_input("Alça G", min_value=0, step=1)
+        alca_p = st.number_input("Alça P", min_value=0, step=1)
+        cabo_as_12fo = st.number_input("Cabo As 12fo (metros)", min_value=0, step=1)
 
         st.subheader("📶 Equipamentos")
         onu_01b = st.number_input("ONU 01B", min_value=0, step=1)
         onu_02b = st.number_input("ONU 02B", min_value=0, step=1)
         huawei = st.number_input("HUAWEI", min_value=0, step=1)
         tp_link = st.number_input("TP_LINK", min_value=0, step=1)
-        cabo_as_12fo = st.number_input("Cabo As 12fo", min_value=0, step=1)
 
         enviado = st.form_submit_button(
             "✅ Enviar Ordem de Serviço", use_container_width=True
@@ -184,8 +184,8 @@ if pagina == "📋 Lançar OS (Técnico)":
                         placa_ident,
                         splitter_1x8,
                         splitter_1x16,
-                        alca_g_12fo,
-                        alca_p_12fo,
+                        alca_g,
+                        alca_p,
                         onu_01b,
                         onu_02b,
                         huawei,
