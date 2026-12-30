@@ -21,16 +21,16 @@ LISTA_MATERIAIS = [
     "BAP 3",
     "BAP 4",
     "CABO DROP",
-    "Esticador",
     "Fecho inox",
     "Fita inox",
-    "Caixa Hermética",
-    "Placa de identificação",
+    "CTO think",
+    "Anel AGF",
     "Splitter 1x8",
     "Splitter 1x16",
     "Alça G",
     "Alça P",
     "Cabo As 12fo",
+    "CAIXA POCKET",
 ]
 
 LISTA_EQUIPAMENTOS = [
@@ -42,21 +42,18 @@ LISTA_EQUIPAMENTOS = [
 
 LISTA_TECNICOS = ["Eliezer", "Pedro", "Dogmar"]
 LISTA_CIDADES = ["Franca", "Cristais"]
-SENHA_ESTOQUE = "Zapper@2026"  # <-- Troque aqui pela sua senha de entrega de materiais
+SENHA_ESTOQUE = "Zapper@2026"
 
 # ==========================================
 # CONEXÃO COM GOOGLE SHEETS
+# ==========================================
 @st.cache_resource
 def conectar_planilha():
-
-
     dominio = ".".join(["www", "googleapis", "com"])
     escopos = [
         f"https://{dominio}/auth/spreadsheets",
         f"https://{dominio}/auth/drive",
     ]
-
-
     credenciais = Credentials.from_service_account_info(
         st.secrets["gcp_service_account"], scopes=escopos
     )
@@ -137,16 +134,16 @@ if pagina == "📋 Lançar OS (Técnico)":
         bap_3 = st.number_input("BAP 3", min_value=0, step=1)
         bap_4 = st.number_input("BAP 4", min_value=0, step=1)
         cabo_drop = st.number_input("CABO DROP (metros)", min_value=0, step=1)
-        esticador = st.number_input("Esticador", min_value=0, step=1)
         fecho_inox = st.number_input("Fecho inox", min_value=0, step=1)
         fita_inox = st.number_input("Fita inox (metros)", min_value=0, step=1)
-        caixa_hermetica = st.number_input("Caixa Hermética", min_value=0, step=1)
-        placa_ident = st.number_input("Placa de identificação", min_value=0, step=1)
+        cto_think = st.number_input("CTO think", min_value=0, step=1)
+        anel_agf = st.number_input("Anel AGF", min_value=0, step=1)
         splitter_1x8 = st.number_input("Splitter 1x8", min_value=0, step=1)
         splitter_1x16 = st.number_input("Splitter 1x16", min_value=0, step=1)
         alca_g = st.number_input("Alça G", min_value=0, step=1)
         alca_p = st.number_input("Alça P", min_value=0, step=1)
         cabo_as_12fo = st.number_input("Cabo As 12fo (metros)", min_value=0, step=1)
+        caixa_pocket = st.number_input("CAIXA POCKET", min_value=0, step=1)
 
         st.subheader("📶 Equipamentos")
         onu_01b = st.number_input("ONU 01B", min_value=0, step=1)
@@ -182,20 +179,20 @@ if pagina == "📋 Lançar OS (Técnico)":
                         bap_3,
                         bap_4,
                         cabo_drop,
-                        esticador,
                         fecho_inox,
                         fita_inox,
-                        caixa_hermetica,
-                        placa_ident,
+                        cto_think,
+                        anel_agf,
                         splitter_1x8,
                         splitter_1x16,
                         alca_g,
                         alca_p,
+                        cabo_as_12fo,
+                        caixa_pocket,
                         onu_01b,
                         onu_02b,
                         huawei,
                         tp_link,
-                        cabo_as_12fo,
                     ]
                     aba.append_row(nova_linha, value_input_option="USER_ENTERED")
                     st.success(f"✅ OS {num_os.strip()} enviada com sucesso!")
@@ -261,10 +258,5 @@ elif pagina == "📦 Entregar Material (Estoque)":
                         data=pdf_bytes,
                         file_name=f"Entrega_{tecnico_ent}_{data_ent.strftime('%d-%m-%Y')}.pdf",
                         mime="application/pdf",
-                                                use_container_width=True,
+                        use_container_width=True,
                     )
-                except Exception as e:
-                    st.error(f"Erro ao registrar saída de estoque: {e}")
-    elif senha_digitada != "":
-        st.error("❌ Senha incorreta!")
-
