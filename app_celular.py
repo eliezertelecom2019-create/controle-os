@@ -257,3 +257,10 @@ elif pagina == "📦 Entregar Material (Estoque)":
                         data=pdf_bytes,
                         file_name=f"Entrega_{tecnico_ent}_{data_ent.strftime('%d-%m-%Y')}.pdf",
                         mime="application/pdf",
+                                                use_container_width=True,
+                    )
+                except Exception as e:
+                    st.error(f"Erro ao registrar saída de estoque: {e}")
+    elif senha_digitada != "":
+        st.error("❌ Senha incorreta!")
+
