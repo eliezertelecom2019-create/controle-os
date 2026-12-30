@@ -51,8 +51,8 @@ def conectar_planilha():
 
 
     escopos = [
-        "https:/" + "www.googleapis.com" + "/auth/spreadsheets",
-        "https:/" + "www.googleapis.com" + "/auth/drive",
+        "/https:/" + "www.googleapis.com" + "/auth/spreadsheets",
+        "/https:/" + "www.googleapis.com" + "/auth/drive",
     ]
 
 
@@ -266,5 +266,4 @@ elif pagina == "📦 Entregar Material (Estoque)":
                     st.error(f"Erro ao registrar saída de estoque: {e}")
     elif senha_digitada != "":
         st.error("❌ Senha incorreta!")
-
 
