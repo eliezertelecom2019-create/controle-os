@@ -28,8 +28,8 @@ LISTA_MATERIAIS = [
     "Placa de identificação",
     "Splitter 1x8",
     "Splitter 1x16",
-    "Alça G 12fo",
-    "Alça P 12fo",
+    "Alça G",
+    "Alça P",
     "Cabo As 12fo",
 ]
 
@@ -257,4 +257,3 @@ elif pagina == "📦 Entregar Material (Estoque)":
                 )
             except Exception as e:
                 st.error(f"Erro ao registrar saída de estoque: {e}")
-
