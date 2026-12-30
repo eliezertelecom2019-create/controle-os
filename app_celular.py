@@ -250,9 +250,8 @@ elif pagina == "📦 Entregar Material (Estoque)":
                         f"✅ {len(itens_entregues)} item(ns) registrado(s) para {tecnico_ent}!"
                     )
 
-                    pdf_bytes = gerar_pdf_entrega(
-                        tecnico_ent, cidade_ent, data_str, itens_entregues
-                    )
+                    pdf_bytes = gerar_pdf_entrega
+                    tecnico_ent, cidade_ent, data_str, itens_entregues
                     st.download_button(
                         label="📄 Baixar Comprovante em PDF",
                         data=pdf_bytes,
@@ -260,3 +259,7 @@ elif pagina == "📦 Entregar Material (Estoque)":
                         mime="application/pdf",
                         use_container_width=True,
                     )
+                except Exception as e:
+                    st.error(f"Erro ao registrar saída de estoque: {e}")
+    elif senha_digitada != "":
+        st.error("❌ Senha incorreta!")
