@@ -46,13 +46,16 @@ SENHA_ESTOQUE = "Zapper@2026"  # <-- Troque aqui pela sua senha de entrega de ma
 
 # ==========================================
 # CONEXÃO COM GOOGLE SHEETS
-# ==========================================
 @st.cache_resource
 def conectar_planilha():
+
+
     escopos = [
-        "https://googleapis.com",
-        "https://googleapis.com",
+        "https:/" + "www.googleapis.com" + "/auth/spreadsheets",
+        "https:/" + "www.googleapis.com" + "/auth/drive",
     ]
+
+
     credenciais = Credentials.from_service_account_info(
         st.secrets["gcp_service_account"], scopes=escopos
     )
@@ -263,4 +266,5 @@ elif pagina == "📦 Entregar Material (Estoque)":
                     st.error(f"Erro ao registrar saída de estoque: {e}")
     elif senha_digitada != "":
         st.error("❌ Senha incorreta!")
+
 
