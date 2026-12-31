@@ -1,10 +1,14 @@
 import streamlit as st
 import gspread
 from google.oauth2.service_account import Credentials
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from fpdf import FPDF
 
 st.set_page_config(page_title="Zapper Telecom - Controle de OS", page_icon="📡", layout="centered")
+
+def hoje_brasil():
+    fuso_br = timezone(timedelta(hours=-3))
+    return datetime.now(fuso_br).date()
 
 # ==========================================
 # LISTAS DE MATERIAIS, EQUIPAMENTOS E TÉCNICOS
@@ -124,7 +128,8 @@ if pagina == "📋 Lançar OS (Técnico)":
         with col1:
             num_os = st.text_input("Número da Ordem de Serviço:")
         with col2:
-            data_os = st.date_input("Data da OS:", value=datetime.now())
+            data_os = st.date_input("Data da OS:", value=hoje_brasil())
+
 
         st.subheader("🧰 Materiais Utilizados")
         fixacabo = st.number_input("Fixacabo", min_value=0, step=1)
@@ -220,7 +225,7 @@ elif pagina == "📦 Entregar Material (Estoque)":
         with col2:
             cidade_ent = st.selectbox("Cidade:", LISTA_CIDADES)
         with col3:
-            data_ent = st.date_input("Data da Entrega:", value=datetime.now())
+            data_ent = st.date_input("Data da Entrega:", value=hoje_brasil())
 
         st.subheader("Selecione as quantidades entregues:")
         todos_itens = LISTA_MATERIAIS + LISTA_EQUIPAMENTOS
