@@ -41,7 +41,6 @@ LISTA_EQUIPAMENTOS = [
     "TP_LINK",
 ]
 
-
 LISTA_TECNICOS = ["Eliezer", "Pedro", "Dogmar"]
 LISTA_CIDADES = ["Franca", "Cristais"]
 SENHA_ESTOQUE = "Zapper@2026"
@@ -94,7 +93,10 @@ def gerar_pdf_entrega(tecnico, cidade, data_entrega, itens_lista):
     ass_txt = f"Assinatura do Tecnico: {tecnico}".encode("latin-1", "replace").decode("latin-1")
     pdf.cell(0, 8, ass_txt, ln=True, align="C")
 
-    return bytes(pdf.output())
+    saida = pdf.output(dest="S")
+    if isinstance(saida, str):
+        return saida.encode("latin-1")
+    return bytes(saida)
 
 # ==========================================
 # MENU DE NAVEGAÇÃO NO TOPO
@@ -248,20 +250,25 @@ elif pagina == "📦 Entregar Material (Estoque)":
                         linhas_para_adicionar, value_input_option="USER_ENTERED"
                     )
 
+                    pdf_bytes = gerar_pdf_entrega(
+                        tecnico_ent, cidade_ent, data_str, itens_entregues
+                    )
+                    st.session_state["ultimo_pdf"] = pdf_bytes
+                    st.session_state["nome_pdf"] = f"Entrega_{tecnico_ent}_{data_ent.strftime('%d-%m-%Y')}.pdf"
                     st.success(
                         f"✅ {len(itens_entregues)} item(ns) registrado(s) para {tecnico_ent}!"
                     )
-
-                    pdf_bytes = gerar_pdf_entrega
-                    tecnico_ent, cidade_ent, data_str, itens_entregues
-                    st.download_button(
-                        label="📄 Baixar Comprovante em PDF",
-                        data=pdf_bytes,
-                        file_name=f"Entrega_{tecnico_ent}_{data_ent.strftime('%d-%m-%Y')}.pdf",
-                        mime="application/pdf",
-                        use_container_width=True,
-                    )
                 except Exception as e:
                     st.error(f"Erro ao registrar saída de estoque: {e}")
+
+        if "ultimo_pdf" in st.session_state:
+            st.download_button(
+                label="📄 Baixar Comprovante em PDF",
+                data=st.session_state["ultimo_pdf"],
+                file_name=st.session_state["nome_pdf"],
+                mime="application/pdf",
+                use_container_width=True,
+            )
+
     elif senha_digitada != "":
         st.error("❌ Senha incorreta!")
