@@ -151,6 +151,7 @@ if pagina == "📋 Lançar OS (Técnico)":
 
         st.subheader("📶 Equipamentos")
         onu_01b = st.number_input("ONU 01B", min_value=0, step=1)
+        fiber_04fa = st.number_input("FIBER 04FA", min_value=0, step=1)
         onu_02b = st.number_input("ONU 02B", min_value=0, step=1)
         huawei = st.number_input("HUAWEI", min_value=0, step=1)
         tp_link = st.number_input("TP_LINK", min_value=0, step=1)
@@ -194,6 +195,7 @@ if pagina == "📋 Lançar OS (Técnico)":
                         cabo_as_12fo,
                         caixa_pocket,
                         onu_01b,
+                        fiber_04fa,
                         onu_02b,
                         huawei,
                         tp_link,
